@@ -93,8 +93,8 @@
     html += stepper();
     if (step === 0) {
       const worn = OF.SLOTS.some((k) => st.outfit[k]);
-      html += `<div class="co-review">
-        <div class="co-fig">${worn ? OF.svg.figure(st.outfit, st.model) : '<p class="muted small">No outfit on the model. Your cart is below.</p>'}</div>
+      html += `<div class="co-review${worn ? '' : ' no-fig'}">
+        ${worn ? `<div class="co-fig">${OF.svg.figure(st.outfit, st.model)}</div>` : ''}
         <div>
           <h3>Your order</h3>
           ${st.cart.length ? itemsList(st.cart) : '<p>Your cart is empty. Add a look first.</p>'}

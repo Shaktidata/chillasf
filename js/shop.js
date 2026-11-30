@@ -11,6 +11,7 @@
       && (!f.size || p.sizes.includes(f.size))
       && p.price <= f.max);
     if (f.sort === 'price-asc') ps = ps.slice().sort((a, b) => a.price - b.price || a.featured - b.featured);
+    else if (f.sort === 'featured') ps = ps.slice().sort((a, b) => (!!OF.photoFor(b) - !!OF.photoFor(a)) || a.featured - b.featured); // photographed pieces first
     else if (f.sort === 'new') ps = ps.slice().sort((a, b) => (b.tags.includes('new') - a.tags.includes('new')) || a.featured - b.featured);
     return ps;
   }

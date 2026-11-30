@@ -37,6 +37,7 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --dur: 240ms;
   --header-h: 68px;
+  --product-bg: #f3f2f0; /* neutral studio grey shared by product photos and SVG product tiles */
 }
 
 :root, [data-theme="storefront"] {
@@ -191,6 +192,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .values-list { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); margin: 0 auto; padding-top: var(--space-6); padding-bottom: var(--space-6); }
 .values-list li { display: flex; align-items: center; gap: var(--space-3); font-size: 15px; font-weight: 500; }
 .values-list svg { flex: none; color: var(--accent); }
+.values-list sup, .values-note sup { color: var(--accent); line-height: 0; }
+.values-note { margin: 0 auto; padding-bottom: var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 
 /* ---------- Figure SVG */
 .figure-svg { width: 100%; height: 100%; overflow: visible; }
@@ -213,7 +216,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Product photography: 4:5 studio photos fill their frame (cropped, never stretched). SVG art keeps its padding. */
 .p-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.p-thumb:has(> .p-photo), .qv-img:has(> .p-photo), .cart-thumb:has(> .p-photo), .co-thumb:has(> .p-photo) { padding: 0; overflow: hidden; background: #f3f2f0; }
+.p-thumb:has(> .p-photo), .qv-img:has(> .p-photo), .cart-thumb:has(> .p-photo), .co-thumb:has(> .p-photo) { padding: 0; overflow: hidden; }
 .qv-img:has(> .p-photo) { aspect-ratio: 4 / 5; }
 .photo-note { position: absolute; left: 10px; bottom: 10px; padding: 2px 10px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.88); color: var(--ink-muted); font-size: 0.75rem; }
 .photo-missing { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ink-muted); font-size: 0.75rem; text-align: center; }
@@ -399,12 +402,12 @@ kbd { font-family: var(--sans); font-size: 12px; border: 1px solid var(--border)
 .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
 .p-card { background: var(--surface-raised); border-radius: var(--radius-md); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); box-shadow: var(--shadow-card); transition: box-shadow var(--dur) var(--ease); }
 .p-card:hover { box-shadow: var(--shadow-lift); }
-.p-thumb { position: relative; aspect-ratio: 4 / 5; min-height: 0; overflow: hidden; background: var(--surface-sunken); border: 0; border-radius: var(--radius-sm); padding: 22px; cursor: pointer; }
+.p-thumb { position: relative; aspect-ratio: 4 / 5; min-height: 0; overflow: hidden; background: var(--product-bg); border: 0; border-radius: var(--radius-sm); padding: 22px; cursor: pointer; }
 .p-thumb .badge { position: absolute; top: 10px; left: 10px; }
 .p-info h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0 0 4px; }
 .dots { display: flex; gap: 4px; margin: 6px 0 0; }
 .p-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
-.p-actions .btn { flex: 1; padding: 6px 10px; font-size: 14px; }
+.p-actions .btn { flex: 1 1 auto; padding: 6px 10px; font-size: 14px; white-space: nowrap; } /* wraps to one button per row when the card is narrow */
 
 /* ---------- Reviews & FAQ */
 .review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
@@ -456,7 +459,7 @@ dialog::backdrop { background: rgba(23, 20, 28, .5); }
 .drawer-body { padding: 20px 24px 32px; overflow-y: auto; flex: 1; }
 .cart-lines { list-style: none; padding: 0; margin: 0 0 var(--space-6); display: grid; gap: 14px; }
 .cart-line { display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-3); padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-.cart-thumb { width: 64px; height: 64px; background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 6px; }
+.cart-thumb { width: 64px; height: 64px; background: var(--product-bg); border-radius: var(--radius-sm); padding: 6px; }
 .cart-name { font-weight: 600; margin: 0; }
 .cart-info .muted { margin: 0 0 6px; font-size: 14px; }
 .cart-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -479,7 +482,7 @@ dialog::backdrop { background: rgba(23, 20, 28, .5); }
 
 /* Quick view */
 .qv { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
-.qv-img { position: relative; background: var(--surface-sunken); border-radius: var(--radius-lg); padding: var(--space-8); aspect-ratio: 1 / 1; }
+.qv-img { position: relative; background: var(--product-bg); border-radius: var(--radius-lg); padding: var(--space-8); aspect-ratio: 1 / 1; }
 .price.big { font-size: 24px; line-height: 30px; margin-bottom: var(--space-2); }
 .spec { display: grid; gap: 6px; margin: 0 0 var(--space-4); font-size: 15px; }
 .spec div { display: grid; grid-template-columns: 90px 1fr; gap: var(--space-2); }
@@ -504,12 +507,13 @@ dialog::backdrop { background: rgba(23, 20, 28, .5); }
 .stepper li.current button { border-color: var(--accent); color: var(--ink); font-weight: 600; }
 .stepper li.current .num { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .co-review, .co-two { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-6); align-items: start; }
+.co-review.no-fig { grid-template-columns: 1fr; }
 .co-two { grid-template-columns: 1fr 1fr; }
 .confirmation .co-two { grid-template-columns: 180px 1fr; }
 .co-fig { aspect-ratio: 200 / 440; background: var(--surface-sunken); border-radius: var(--radius-lg); padding: 10px; }
 .co-items { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: 10px; }
 .co-items li { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; }
-.co-thumb { width: 48px; height: 48px; background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 4px; display: block; }
+.co-thumb { width: 48px; height: 48px; background: var(--product-bg); border-radius: var(--radius-sm); padding: 4px; display: block; }
 .co-name { display: grid; font-weight: 500; font-size: 15px; }
 .co-form { display: grid; gap: var(--space-4); max-width: 560px; }
 .field { display: grid; gap: 6px; }
