@@ -78,6 +78,39 @@
   OF.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   OF.colourLabel = (k) => (OF.COLOURS[k] ? OF.COLOURS[k].label : k);
   OF.itemName = (id, colour) => `${OF.colourLabel(colour)} ${OF.byId[id].name}`;
+
+  // ---- Product photography (shop, quick view, cart, checkout). The builder keeps using SVG art.
+  OF.IMG_ROOT = 'assets/products';
+  OF.IMG_SIZE = { w: 960, h: 1200 };
+  // The photo to show for a colour: that colour if photographed, else the default colour, else any photographed colour.
+  OF.photoFor = (p, colour, shot) => {
+    shot = shot || 'front';
+    const imgs = (p && p.images) || {};
+    const has = (c) => !!(c && imgs[c] && imgs[c].includes(shot));
+    const c = has(colour) ? colour : has(p && p.defaultColour) ? p.defaultColour : Object.keys(imgs).find(has);
+    return c ? { src: `${OF.IMG_ROOT}/${p.id}/${c}-${shot}.webp`, colour: c, exact: c === colour } : null;
+  };
+  // HTML for a product image: a photo when one exists, otherwise the SVG art.
+  // opts: { caption: show "Shown in X" when the photo is another colour, alt: override alt text ('' = decorative), eager }
+  OF.productImage = (p, colour, opts) => {
+    opts = opts || {};
+    const ph = OF.photoFor(p, colour, opts.shot);
+    if (!ph) return p && p.svg ? OF.svg.thumb(p, colour) : '<span class="photo-missing">Photo coming soon</span>';
+    const shownIn = ph.exact ? '' : `Shown in ${OF.colourLabel(ph.colour)}`;
+    const alt = opts.alt !== undefined ? opts.alt : `${OF.colourLabel(ph.colour)} ${p.name}${p.category === 'accessories' ? '' : ', worn by a model'}`;
+    return `<img class="p-photo" src="${ph.src}" width="${OF.IMG_SIZE.w}" height="${OF.IMG_SIZE.h}" alt="${OF.esc(alt)}"`
+      + ` loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async" data-pid="${p.id}" data-colour="${OF.esc(colour || '')}">`
+      + (opts.caption && shownIn ? `<span class="photo-note">${shownIn}</span>` : '');
+  };
+  // If a photo file is missing or fails to load, fall back to the SVG art (or a neutral note).
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.classList.contains('p-photo') || !img.isConnected) return;
+    const p = OF.byId[img.dataset.pid];
+    const note = img.nextElementSibling && img.nextElementSibling.classList.contains('photo-note') ? img.nextElementSibling : null;
+    if (note) note.remove();
+    img.outerHTML = p && p.svg ? OF.svg.thumb(p, img.dataset.colour || p.defaultColour) : '<span class="photo-missing">Photo unavailable</span>';
+  }, true);
   OF.reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let liveTimer;

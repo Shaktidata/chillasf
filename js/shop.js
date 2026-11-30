@@ -22,7 +22,7 @@
       const col = f.colour && p.colours.includes(f.colour) ? f.colour : p.defaultColour;
       const tag = p.tags.includes('new') ? '<span class="badge">New</span>' : p.tags.includes('bestseller') ? '<span class="badge badge-soft">Bestseller</span>' : '';
       return `<article class="p-card">
-        <button type="button" class="p-thumb" data-qv="${p.id}" data-colour="${col}" aria-label="Quick view: ${OF.esc(OF.itemName(p.id, col))}">${OF.svg.thumb(p, col)}${tag}</button>
+        <button type="button" class="p-thumb" data-qv="${p.id}" data-colour="${col}" aria-label="Quick view: ${OF.esc(OF.itemName(p.id, col))}">${OF.productImage(p, col, { caption: true, alt: '' })}${tag}</button>
         <div class="p-info">
           <h3>${OF.esc(p.name)}</h3>
           <p class="price">${OF.money(p.price)}</p>
@@ -47,7 +47,7 @@
     OF.$('#qvTitle').textContent = p.name;
     OF.$('#qvBody').innerHTML = `
       <div class="qv">
-        <div class="qv-img">${OF.svg.thumb(p, qv.colour)}</div>
+        <div class="qv-img">${OF.productImage(p, qv.colour, { caption: true, eager: true })}</div>
         <div class="qv-info">
           <p class="price big">${OF.money(p.price)}</p>
           <p>${OF.esc(p.fabric)}. ${OF.esc(p.fit)} fit.</p>

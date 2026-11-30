@@ -67,7 +67,7 @@
   function itemsList(cart) {
     return `<ul class="co-items">${cart.map((c) => {
       const p = OF.byId[c.id];
-      return `<li><span class="co-thumb">${OF.svg.thumb(p, c.colour)}</span>
+      return `<li><span class="co-thumb">${OF.productImage(p, c.colour, { alt: '' })}</span>
         <span class="co-name">${OF.esc(p.name)}<span class="muted small">${OF.colourLabel(c.colour)} · ${c.size || 'No size'} · Qty ${c.qty}</span></span>
         <span>${OF.money(p.price * c.qty)}</span></li>`;
     }).join('')}</ul>`;

@@ -79,7 +79,7 @@
     const sizeOpts = ['<option value="">Select size</option>'].concat(p.sizes.map((s) => `<option${s === c.size ? ' selected' : ''}>${s}</option>`)).join('');
     const missing = !c.size;
     return `<li class="cart-line${missing && sizeWarn ? ' warn' : ''}" data-key="${OF.esc(c.key)}">
-      <div class="cart-thumb">${OF.svg.thumb(p, c.colour)}</div>
+      <div class="cart-thumb">${OF.productImage(p, c.colour, { alt: '' })}</div>
       <div class="cart-info">
         <p class="cart-name">${OF.esc(p.name)}</p>
         <p class="muted">${OF.colourLabel(c.colour)} · ${OF.money(p.price)}</p>

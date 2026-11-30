@@ -29,6 +29,7 @@
   const SHOES = ['6', '7', '8', '9', '10', '11', '12', '13'];
   const ONE = ['One size'];
 
+  // images: { colourKey: ['front', ...] }. Files live at assets/products/<id>/<colour>-<shot>.webp (see OF.photoFor in main.js).
   const p = (o) => Object.assign({ tags: [], sizes: APPAREL, care: 'Machine wash cold. Line dry.', fitNote: 'True to size.', images: {} }, o);
 
   OF.PRODUCTS = [
@@ -54,6 +55,7 @@
     p({ id: 'shirt-01', name: 'Oxford Button-Down Shirt', category: 'tops', slot: 'top', price: 89,
       sku: 'CHL-M-SHT-001', gender: 'men', subcategory: 'Shirts', collections: ['work-week'],
       description: 'A classic button-down in textured cotton oxford. Wear it buttoned with chinos or open over a tee.',
+      images: { 'light-blue': ['front'] },
       colours: ['light-blue', 'off-white', 'navy', 'stone'], defaultColour: 'light-blue',
       formality: 4, warmth: 2, occasions: ['smart-casual', 'work'], fabric: '100% cotton oxford, 140gsm',
       fit: 'Regular', tags: ['bestseller'], svg: 'shirt', care: 'Machine wash 30°. Iron on medium.' }),
@@ -94,6 +96,7 @@
     p({ id: 'chino-01', name: 'Tapered Chinos', category: 'bottoms', slot: 'bottom', price: 89,
       sku: 'CHL-M-TRS-001', gender: 'men', subcategory: 'Chinos', collections: ['work-week'],
       description: 'Cotton twill chinos with a little stretch, tapered to a clean ankle. Smart for work and easy at the weekend.',
+      images: { 'stone': ['front'] },
       colours: ['stone', 'navy', 'olive', 'black', 'camel'], defaultColour: 'stone',
       formality: 3, warmth: 2, occasions: ['smart-casual', 'work', 'casual'], fabric: 'Cotton twill with 2% stretch',
       fit: 'Tapered', tags: ['bestseller', 'featured'], svg: 'chino' }),
@@ -187,7 +190,7 @@
       fit: 'One size', tags: [], svg: 'cap', sizes: ONE }),
 
     // ---- New catalogue pieces (shop only). No `svg`, so they stay out of the outfit builder,
-    // games and suggestions (see OF.BUILDER_PRODUCTS) and only appear in the shop once they have photos.
+    // games and suggestions (see OF.BUILDER_PRODUCTS) and only appear in the shop once they have photos (`images`).
     // Women
     p({ id: 'tank-01', name: 'Ribbed Fitted Tank', category: 'tops', slot: 'top', price: 29,
       sku: 'CHL-W-TNK-001', gender: 'women', subcategory: 'Tanks', collections: ['warm-days'],
@@ -204,6 +207,7 @@
     p({ id: 'cardi-01', name: 'Fine-Knit V-Neck Cardigan', category: 'layers', slot: 'layer', price: 99,
       sku: 'CHL-W-KNT-001', gender: 'women', subcategory: 'Knitwear', collections: ['work-week', 'cool-weather'],
       description: 'A fine-gauge V-neck cardigan with five tonal buttons and neat rib trims. Wear it buttoned as a top or open as a layer.',
+      images: { 'navy': ['front'] },
       colours: ['navy', 'charcoal', 'stone', 'off-white'], defaultColour: 'navy',
       formality: 3, warmth: 2, occasions: ['smart-casual', 'work', 'casual'], fabric: 'Merino-cotton blend, 16-gauge fine knit',
       fit: 'Regular', tags: ['new'], care: 'Hand wash cold. Dry flat.', fitNote: 'Sits at the hip. Take your usual size.' }),
@@ -228,6 +232,7 @@
     p({ id: 'dress-01', name: 'Linen Shirt Dress', category: 'dresses', slot: null, price: 119,
       sku: 'CHL-W-DRS-001', gender: 'women', subcategory: 'Midi Dresses', collections: ['linen-edit', 'warm-days'],
       description: 'A midi shirt dress in breathable European linen with a point collar, full button front and a tie belt.',
+      images: { 'sage': ['front'] },
       colours: ['sage', 'off-white', 'navy', 'black'], defaultColour: 'sage',
       formality: 2, warmth: 1, occasions: ['casual', 'weekend', 'smart-casual'], fabric: '100% European linen',
       fit: 'Relaxed', tags: ['new', 'featured'], care: 'Machine wash cold. Wear the creases.', fitNote: 'Relaxed through the body. The belt defines the waist.' }),
@@ -254,6 +259,7 @@
     p({ id: 'hoodie-01', name: 'Heavyweight Hoodie', category: 'tops', slot: 'top', price: 89,
       sku: 'CHL-U-SWT-001', gender: 'unisex', subcategory: 'Sweats & Hoodies', collections: ['cool-weather'],
       description: 'Heavy brushed-back cotton fleece with a double-layer hood, kangaroo pocket and wide rib trims. No logos.',
+      images: { 'grey-marl': ['front'] },
       colours: ['grey-marl', 'black', 'off-white', 'navy', 'olive'], defaultColour: 'grey-marl',
       formality: 1, warmth: 3, occasions: ['casual', 'weekend'], fabric: 'Brushed-back cotton fleece, 400gsm',
       fit: 'Oversized', tags: ['new', 'featured'], fitNote: 'Oversized with dropped shoulders. Size down for a closer fit.' }),
@@ -273,6 +279,7 @@
     p({ id: 'sling-01', name: 'Nylon Crossbody Sling', category: 'accessories', slot: 'accessory', price: 49,
       sku: 'CHL-A-BAG-002', gender: 'unisex', subcategory: 'Bags', collections: [],
       description: 'A compact sling in recycled nylon with a zip top, front pocket and adjustable webbing strap. Wear it across the chest or on the hip.',
+      images: { 'black': ['front'] },
       colours: ['black', 'olive', 'stone'], defaultColour: 'black',
       formality: 1, warmth: 1, occasions: ['casual', 'weekend'], fabric: 'Recycled nylon, webbing strap',
       fit: 'One size', tags: ['new', 'featured'], sizes: ONE, care: 'Wipe clean.', fitNote: 'About 25 × 15 × 7 cm. Adjustable strap.' }),
