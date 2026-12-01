@@ -1,16 +1,28 @@
-/* shop.js: product grid with filters and sort, plus the quick-view modal. */
+/* shop.js: product grid with search, filters, collections and sort, plus the quick-view modal. */
 (function () {
   'use strict';
   const OF = (window.OF = window.OF || {});
-  const f = { category: '', colour: '', size: '', max: 250, sort: 'featured' };
+  const DEFAULTS = { category: '', colour: '', size: '', max: 250, sort: 'featured', gender: '', q: '', collection: '' };
+  const f = Object.assign({}, DEFAULTS);
+
+  // Men = men + unisex, Women = women + unisex, Unisex = unisex only.
+  const genderMatch = (p) => !f.gender || p.gender === f.gender || (f.gender !== 'unisex' && p.gender === 'unisex');
+  // Every search word must appear in the product name or description.
+  const searchMatch = (p, terms) => !terms.length || terms.every((t) => `${p.name} ${p.description || ''}`.toLowerCase().includes(t));
+  const isFiltered = () => Object.keys(DEFAULTS).some((k) => f[k] !== DEFAULTS[k]);
   const qv = { id: null, colour: null, size: null };
 
   function list() {
+    const terms = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let ps = OF.PRODUCTS.filter((p) => OF.hasArt(p) && (!f.category || p.category === f.category)
       && (!f.colour || p.colours.includes(f.colour))
       && (!f.size || p.sizes.includes(f.size))
-      && p.price <= f.max);
+      && p.price <= f.max
+      && genderMatch(p)
+      && (!f.collection || OF.inCollection(p, f.collection))
+      && searchMatch(p, terms));
     if (f.sort === 'price-asc') ps = ps.slice().sort((a, b) => a.price - b.price || a.featured - b.featured);
+    else if (f.sort === 'price-desc') ps = ps.slice().sort((a, b) => b.price - a.price || a.featured - b.featured);
     else if (f.sort === 'featured') ps = ps.slice().sort((a, b) => (!!OF.photoFor(b) - !!OF.photoFor(a)) || a.featured - b.featured); // photographed pieces first
     else if (f.sort === 'new') ps = ps.slice().sort((a, b) => (b.tags.includes('new') - a.tags.includes('new')) || a.featured - b.featured);
     return ps;
@@ -19,6 +31,9 @@
   function render() {
     const ps = list();
     OF.$('#shopCount').textContent = `${ps.length} piece${ps.length === 1 ? '' : 's'}`;
+    OF.$('#shopReset').hidden = !isFiltered();
+    const hiddenActive = ['category', 'colour', 'size', 'max', 'sort'].filter((k) => f[k] !== DEFAULTS[k]).length;
+    OF.$('#shopMoreLabel').textContent = hiddenActive ? `More filters (${hiddenActive})` : 'More filters';
     OF.$('#shopGrid').innerHTML = ps.length ? ps.map((p) => {
       const col = f.colour && p.colours.includes(f.colour) ? f.colour : p.defaultColour;
       const tag = p.tags.includes('new') ? '<span class="badge">New</span>' : p.tags.includes('bestseller') ? '<span class="badge badge-soft">Bestseller</span>' : '';
@@ -34,7 +49,23 @@
           ${OF.inBuilder(p) ? `<button type="button" class="btn btn-ghost btn-sm" data-try="${p.id}" data-colour="${col}">Try in builder</button>` : ''}
         </div>
       </article>`;
-    }).join('') : '<p class="muted">Nothing matches. Try widening the filters.</p>';
+    }).join('') : '<div class="shop-empty"><p class="muted">Nothing matches. Try widening the filters.</p><button type="button" class="btn btn-ghost btn-sm" data-shop-reset>Reset filters</button></div>';
+  }
+
+  function renderCollections() {
+    const chip = (id, label) => `<button type="button" class="chip" data-collection="${id}" aria-pressed="${f.collection === id}">${OF.esc(label)}</button>`;
+    const shown = OF.PRODUCTS.filter(OF.hasArt);
+    OF.$('#shopCollections').innerHTML = chip('', 'All')
+      + OF.COLLECTIONS.filter((c) => shown.some((p) => OF.inCollection(p, c.id))).map((c) => chip(c.id, c.label)).join('');
+  }
+
+  function reset() {
+    Object.assign(f, DEFAULTS);
+    OF.$('#shopSearch').value = '';
+    ['#shopGender', '#shopCategory', '#shopColour', '#shopSize'].forEach((s) => { OF.$(s).value = ''; });
+    OF.$('#shopSort').value = DEFAULTS.sort;
+    OF.$('#shopPrice').value = DEFAULTS.max; OF.$('#shopPriceOut').textContent = OF.money(DEFAULTS.max);
+    renderCollections(); render();
   }
 
   function guideFor(p) {
@@ -82,6 +113,8 @@
 
   OF.shop = {
     openQV,
+    reset,
+    results: () => list().map((p) => p.id),
     init() {
       const cat = OF.$('#shopCategory'), col = OF.$('#shopColour'), size = OF.$('#shopSize'), price = OF.$('#shopPrice'), sort = OF.$('#shopSort');
       // Offer only categories and colours that the visible catalogue actually has.
@@ -91,6 +124,22 @@
       col.innerHTML += Object.keys(OF.COLOURS).filter((c) => shown.some((p) => p.colours.includes(c)))
         .map((c) => `<option value="${c}">${OF.COLOURS[c].label}</option>`).join('');
       size.innerHTML += ['XS', 'S', 'M', 'L', 'XL', 'XXL', '6', '7', '8', '9', '10', '11', '12', '13', 'One size'].map((s) => `<option>${s}</option>`).join('');
+      const gen = OF.$('#shopGender'), search = OF.$('#shopSearch');
+      // "More filters" collapses only at 860px and below (matches the CSS breakpoint). Desktop always shows the filters.
+      const narrow = window.matchMedia('(max-width: 860px)');
+      const syncMore = () => { OF.$('#shopMore').open = !narrow.matches; };
+      syncMore();
+      if (narrow.addEventListener) narrow.addEventListener('change', syncMore);
+      gen.innerHTML += OF.GENDERS.map((g) => `<option value="${g.id}">${g.label}</option>`).join('');
+      gen.addEventListener('change', () => { f.gender = gen.value; render(); });
+      search.addEventListener('input', () => { f.q = search.value; render(); });
+      OF.$('#shopCollections').addEventListener('click', (e) => {
+        const c = e.target.closest('[data-collection]');
+        if (!c) return;
+        f.collection = f.collection === c.dataset.collection ? '' : c.dataset.collection;
+        renderCollections(); render();
+      });
+      OF.$('#shopReset').addEventListener('click', () => { reset(); search.focus(); });
       cat.addEventListener('change', () => { f.category = cat.value; render(); });
       col.addEventListener('change', () => { f.colour = col.value; render(); });
       size.addEventListener('change', () => { f.size = size.value; render(); });
@@ -98,6 +147,7 @@
       price.addEventListener('input', () => { f.max = +price.value; OF.$('#shopPriceOut').textContent = OF.money(f.max); render(); });
 
       OF.$('#shopGrid').addEventListener('click', (e) => {
+        if (e.target.closest('[data-shop-reset]')) { reset(); search.focus(); return; }
         const q = e.target.closest('[data-qv]');
         if (q) { openQV(q.dataset.qv, q.dataset.colour, q); return; }
         const t = e.target.closest('[data-try]');
@@ -139,6 +189,7 @@
         renderQV(`[data-qv-size="${qv.size}"]`);
         e.preventDefault();
       });
+      renderCollections();
       render();
     }
   };

@@ -1,0 +1,256 @@
+# ChillASF Tutorial
+
+How the ChillASF store works, how to run it, and how to change it safely. This guide is updated after each stage of the project. See [PLAN.md](PLAN.md) for the roadmap.
+
+**Last updated:** 30 Nov 2026, after Stage 3b ("More filters" on mobile)
+
+---
+
+## 1. What ChillASF is
+
+ChillASF is a demo online clothing store for minimalist casual and smart-casual essentials. Visitors can:
+
+- browse a shop with search, filters, collections and quick view
+- dress a mannequin by dragging clothes onto it (the outfit builder)
+- play three short style games and get outfit suggestions
+- add items to a cart and go through a mock checkout (no payment is ever taken)
+
+It's a **demo**: prices are fictional, reviews are labelled as samples, and shipping and returns details are labelled as placeholders.
+
+**Live site:** https://shaktidata.github.io/chillasf/ (GitHub Pages)
+**Repository:** https://github.com/Shaktidata/chillasf
+
+---
+
+## 2. Running it
+
+No build step, no server and no installs are needed.
+
+- **Quickest:** double-click `index.html`.
+- **Local server (optional):** in the project folder, run `python -m http.server`, then open http://localhost:8000.
+
+Your cart, outfit, saved looks and game progress are saved in the browser's `localStorage` under `of_state_v1`. The last placed order is saved under `lastOrder`. To start fresh, clear the site's data in your browser.
+
+**Discount codes (demo):** `WELCOME5` always works. `PLAY10` works after you win a game.
+
+---
+
+## 3. Project layout
+
+```
+clothing_store/
+├── index.html            The whole page: hero, builder, games, suggestions, shop, reviews, FAQ, footer
+├── css/styles.css        All styles. Design tokens (colours, spacing, radii) are at the top
+├── js/
+│   ├── data.js           Products, colours, categories, collections, looks, quiz, size guides
+│   ├── main.js           Shared helpers, saved state, product photo helpers, page setup
+│   ├── svg.js            SVG garment art and the mannequin (used by the builder and games)
+│   ├── shop.js           Shop grid: search, filters, collections, sorting, quick view
+│   ├── builder.js        Outfit builder (drag and drop onto the mannequin)
+│   ├── suggest.js        Outfit suggestions and Looks of the Week
+│   ├── games.js          Style quiz, capsule challenge, this-or-that, occasion match
+│   ├── cart.js           Cart drawer
+│   └── checkout.js       Mock checkout and order confirmation
+├── assets/
+│   ├── img/              Purple lifestyle photos used on the homepage
+│   └── products/
+│       ├── <id>/<colour>-front.webp   Product photos used by the site
+│       ├── _source/      Original generated photos (kept, not in git)
+│       └── _incoming/    Drop folder for new photos waiting to be converted
+├── image-prompts.md      Prompts and settings for generating product photos
+├── TUTORIAL.md           This guide
+├── PLAN.md               Project roadmap and status
+├── README.md             Short technical summary
+└── prompt.md             The original build brief (not used by the site)
+```
+
+The loose `.jpg`/`.png` files in the root are early design references. They aren't used by the site, and `.gitignore` keeps them out of git.
+
+---
+
+## 4. How the code fits together
+
+### One shared namespace
+
+Every script adds to a single global object, `window.OF`, for example `OF.PRODUCTS`, `OF.shop` and `OF.builder`. The scripts are classic `defer` scripts, not ES modules, because browsers block modules when a page is opened by double-clicking. Keep this pattern for new code.
+
+### Load order
+
+`data.js` loads first, so anything other files need during start-up (for example `OF.inBuilder`) belongs there. After that come `svg.js`, `main.js` and the feature files.
+
+> **Lesson from Stage 1:** a helper defined in `main.js` *after* the code that restores saved state broke the whole page for anyone with a saved outfit. Shared helpers that run during start-up go in `data.js`.
+
+### Two kinds of product image
+
+| Where | What it shows | Why |
+|---|---|---|
+| Shop cards, quick view, cart, checkout | **Product photos** (WebP), falling back to SVG art | Realistic shopping experience |
+| Outfit builder, games, suggestions, hero mannequin | **SVG art only** | The SVG garments layer onto the mannequin, and photos can't |
+
+This split is deliberate. Products without SVG art (the 16 newer pieces) never appear in the builder, games or suggestions. That rule is enforced by `OF.BUILDER_PRODUCTS` and `OF.inBuilder()`.
+
+---
+
+## 5. Product data (`js/data.js`)
+
+Each product is one `p({ ... })` entry. Here is a real example:
+
+```js
+p({ id: 'dress-01', name: 'Linen Shirt Dress', category: 'dresses', slot: null, price: 119,
+  sku: 'CHL-W-DRS-001', gender: 'women', subcategory: 'Midi Dresses', collections: ['linen-edit', 'warm-days'],
+  description: 'A midi shirt dress in breathable European linen ...',
+  images: { 'sage': ['front'] },
+  colours: ['sage', 'off-white', 'navy', 'black'], defaultColour: 'sage',
+  formality: 2, warmth: 1, occasions: ['casual', 'weekend', 'smart-casual'], fabric: '100% European linen',
+  fit: 'Relaxed', tags: ['new', 'featured'], care: '...', fitNote: '...' }),
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Permanent ID. **Never change an existing ID**: saved carts, outfits and curated looks refer to it. |
+| `sku` | `CHL-<M/W/U/A>-<type>-<number>`, e.g. `CHL-W-DRS-001` |
+| `gender` | `men`, `women` or `unisex`. Accessories use `unisex` with `category: 'accessories'`. |
+| `category` / `subcategory` | Shop grouping, e.g. `bottoms` / `Chinos` |
+| `price` | Whole AUD |
+| `colours`, `defaultColour` | Keys from `OF.COLOURS` |
+| `sizes` | Defaults to XS–XXL. Shoes and one-size items set their own. |
+| `tags` | Status: `new`, `bestseller`, `featured`. No stock or inventory claims. |
+| `collections` | Editorial edits: `work-week`, `linen-edit`, `warm-days`, `cool-weather` |
+| `images` | Photos per colour, e.g. `{ 'sage': ['front'] }`. Empty `{}` means no photos yet. |
+| `svg` | SVG art key. Only the original 24 products have one. |
+| `formality`, `warmth`, `occasions`, `slot` | Used by the builder, games and suggestions |
+
+### Current catalogue
+
+**40 products:** 11 men's, 8 women's, 12 unisex and 9 accessories. Of these:
+
+- 24 are the original products and have SVG art.
+- 6 have product photos: `shirt-01`, `chino-01`, `dress-01`, `cardi-01`, `hoodie-01` and `sling-01`.
+- 12 newer products are in the data but **hidden from the shop** until they have photos.
+
+A product appears in the shop only if it has SVG art or at least one photo (`OF.hasArt()`). This stops blank cards from ever showing.
+
+### Collections
+
+`OF.COLLECTIONS` lists the collection chips:
+
+- **Featured, New Arrivals and Bestsellers** come from each product's `tags`.
+- **The edits** come from each product's `collections` list.
+- `OF.inCollection(product, id)` checks either kind.
+
+---
+
+## 6. Product photos
+
+### How the site picks an image
+
+`OF.photoFor(product, colour)` returns the photo for that colour. If that colour wasn't photographed, it returns the default-colour photo, then any photographed colour, or `null` if there are no photos at all.
+
+`OF.productImage(product, colour, options)` returns the HTML:
+
+- the photo (`object-fit: cover`, so it's cropped and never stretched)
+- a small **"Shown in Stone"** label when the photo is a different colour from the one selected
+- the SVG art if there's no photo
+- if a photo file fails to load, the page swaps in the SVG art automatically, or "Photo unavailable" for products without SVG art
+
+### Adding photos for a product
+
+1. Generate the image from its prompt in `image-prompts.md`: 4:5 portrait, studio background (#F3F2F0).
+2. Save it in `assets/products/_incoming/` as `<id>-front.png` (or `.jpeg`).
+3. Convert it: take the largest centred 4:5 crop, resize to **960 × 1200** (Lanczos), and save as **WebP quality 82**. Pillow is already installed:
+   ```python
+   from PIL import Image
+   im = Image.open('assets/products/_incoming/dress-01-front.png').convert('RGB')
+   w, h = im.size; cw = min(w, h * 4 // 5); ch = cw * 5 // 4
+   im = im.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)).resize((960, 1200), Image.LANCZOS)
+   im.save('assets/products/dress-01/sage-front.webp', 'WEBP', quality=82, method=6)
+   ```
+4. Move the original to `assets/products/_source/<id>-front.<ext>`.
+5. Add `images: { '<colour>': ['front'] }` to the product in `js/data.js`. The product now appears in the shop.
+
+---
+
+## 7. The shop (`js/shop.js`)
+
+### Filters
+
+| Control | Rule |
+|---|---|
+| Search | Every word typed must appear in the product **name or description**. Capitals and extra spaces are ignored. |
+| Gender | **Men** = men's + unisex. **Women** = women's + unisex. **Unisex** = unisex only. |
+| Collection chips | One at a time. Click the active chip again, or **All**, to clear it. |
+| Category, Colour, Size, Up to $ | Standard filters |
+| Sort | Featured (photographed products first), Price: low to high, Price: high to low, New |
+
+All filters combine. For example, **Women + "linen" + Linen Edit** shows the Linen Shirt Dress and the Drawstring Relaxed Trousers. **Reset filters** appears whenever something is set and puts everything back to default.
+
+### Mobile (860 px and narrower)
+
+Category, colour, size, price and sort sit inside a **"More filters"** panel, a native `<details>` element that starts collapsed. When hidden filters are active, it shows a count, e.g. "More filters (2)". Desktop always shows every filter.
+
+### Dropdown options
+
+The category and colour lists only offer options that visible products actually have, so the Dresses category appeared automatically once the dress had a photo.
+
+---
+
+## 8. Design rules
+
+- **Two themes:** the purple storefront theme for the page and a neutral "fitting room" theme for the builder. Tokens are at the top of `css/styles.css`.
+- **Product tiles** use one neutral studio grey (`--product-bg: #f3f2f0`) for photos and SVG art alike. All shop tiles are 4:5.
+- **Fonts:** Bodoni Moda for headings, Outfit for body text.
+- **Tone:** calm, short sentences, no hype.
+- **Honest content:** no fake stock counts, sample reviews are labelled, and placeholder policies are marked with an asterisk and a note.
+
+---
+
+## 9. Testing
+
+Every stage so far has been checked with automated browser tests (headless Chrome via Playwright) at **1366 px, 390 px and 320 px**:
+
+| Suite | Checks | Covers |
+|---|---|---|
+| Smoke | 21 | Shop, quick view, cart, builder, suggestions, games, checkout |
+| Stage 1 | 27 | Original 24 products unchanged, data integrity, builder isolation |
+| Stage 2 | 51 | Photo files and paths, fallbacks, quick view, cart, full checkout |
+| Stage 2C | 41 | Neutral tiles, Featured order, checkout panel, mobile buttons, claims |
+| Stage 3 | 67 | Search, gender, both price sorts, collections, combined filters, reset |
+| Stage 3b | 47 | Mobile "More filters" panel; desktop pixel-identical to before |
+
+**Total: 254 checks, all passing.** They also check for console errors and broken images.
+
+> These test scripts currently live in Claude's workspace, not in this repository. Moving them into a `tests/` folder is in [PLAN.md](PLAN.md).
+
+**Manual check before any release:**
+- Open the site on a phone.
+- Add a product from the shop, and one from the builder.
+- Run through checkout with and without an outfit on the model.
+
+---
+
+## 10. Git workflow
+
+- `main` is the only branch, and GitHub Pages publishes from it.
+- Every stage is reviewed first, then committed, then pushed.
+- Checkpoints so far:
+
+| Commit | Stage |
+|---|---|
+| `085181b` | Initial ChillASF website |
+| `682452c` | Stage 1–2B: expanded catalogue data and six pilot product photos |
+| `f32df6b` | Stage 2C: improved shop layout and shopping experience |
+
+- `assets/products/_source/` (the original photos, about 5 MB) is deliberately left out of git for now.
+
+---
+
+## 11. Progress log
+
+| Date | Stage | What changed |
+|---|---|---|
+| 27 Nov | 1: Catalogue data | 40-product catalogue (SKU, gender, subcategory, description, collections). New products kept out of the builder, games and suggestions. Women's size guide. |
+| 28 Nov | 2A: Photo prompts | `image-prompts.md` and the `_incoming/` folder for six pilot products |
+| 30 Nov | 2B: Pilot photos | Six photos converted to WebP and shown in the shop, quick view, cart and checkout, with SVG fallback |
+| 30 Nov | 2C: Shopping fixes | Neutral tiles, photographed products first, no empty outfit panel in checkout, mobile buttons fixed, demo claims labelled, Shop easier to reach |
+| 30 Nov | 3: Shop discovery | Search, gender filter, high-to-low sort, collection chips, combined filters, reset |
+| 30 Nov | 3b: Mobile filters | "More filters" panel on mobile (860 px and narrower) |

@@ -295,6 +295,17 @@
               alt="A man sitting relaxed in a violet tee with a lavender sweater tied over his shoulders, stone trousers and white sneakers.">
           </figure>
         </div>
+        <div class="shop-toolbar">
+          <div class="shop-search">
+            <label class="sr-only" for="shopSearch">Search products</label>
+            <input type="search" id="shopSearch" placeholder="Search products" autocomplete="off" spellcheck="false">
+          </div>
+          <label class="field-inline">Gender
+            <select id="shopGender"><option value="">All</option></select>
+          </label>
+        </div>
+        <details class="shop-more" id="shopMore" open>
+        <summary id="shopMoreLabel">More filters</summary>
         <div class="shop-filters">
           <label class="field-inline">Category
             <select id="shopCategory"><option value="">All</option></select>
@@ -311,12 +322,18 @@
           <label class="field-inline">Sort
             <select id="shopSort">
               <option value="featured">Featured</option>
-              <option value="price-asc">Price, low to high</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
               <option value="new">New</option>
             </select>
           </label>
         </div>
-        <p class="muted" id="shopCount" role="status"></p>
+        </details>
+        <div class="chip-row shop-collections" id="shopCollections" role="group" aria-label="Collections"></div>
+        <div class="shop-meta">
+          <p class="muted" id="shopCount" role="status"></p>
+          <button type="button" class="link-btn" id="shopReset" hidden>Reset filters</button>
+        </div>
         <div class="shop-grid" id="shopGrid"></div>
       </div>
     </section>

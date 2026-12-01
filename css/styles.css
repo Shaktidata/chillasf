@@ -399,6 +399,14 @@ kbd { font-family: var(--sans); font-size: 12px; border: 1px solid var(--border)
 
 /* ---------- Shop */
 .shop-filters { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); }
+.shop-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
+.shop-search { flex: 0 1 340px; }
+.shop-search input { width: 100%; min-height: 40px; padding: 6px 12px; border: 1px solid var(--ink-muted); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); }
+.shop-collections { margin-bottom: var(--space-3); }
+.shop-more > summary { display: none; } /* desktop: filters always shown, no toggle */
+.shop-meta { display: flex; align-items: center; gap: var(--space-3); min-height: 32px; margin-bottom: var(--space-2); }
+.shop-meta p { margin: 0; }
+.shop-empty { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
 .p-card { background: var(--surface-raised); border-radius: var(--radius-md); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); box-shadow: var(--shadow-card); transition: box-shadow var(--dur) var(--ease); }
 .p-card:hover { box-shadow: var(--shadow-lift); }
@@ -596,6 +604,12 @@ dialog::backdrop { background: rgba(23, 20, 28, .5); }
   .saved-list { grid-template-columns: repeat(6, minmax(40px, 1fr)); }
   .game-grid, .suggest-grid, .week-grid, .review-grid { grid-template-columns: 1fr; }
   .shop-grid { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .shop-search { flex: 1 1 100%; }
+  .shop-more > summary { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 6px 14px; margin-bottom: var(--space-3);
+    border: 1px solid var(--ink-muted); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: 14px; cursor: pointer; list-style: none; }
+  .shop-more > summary::-webkit-details-marker { display: none; }
+  .shop-more > summary::after { content: "+"; font-weight: 600; }
+  .shop-more[open] > summary::after { content: "−"; }
   .footer-grid { grid-template-columns: 1fr; gap: var(--space-8); }
   .qv, .co-review, .co-two, .confirmation .co-two { grid-template-columns: 1fr; }
   .co-fig { max-width: 160px; }
