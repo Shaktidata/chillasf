@@ -7,13 +7,14 @@
 
   // Men = men + unisex, Women = women + unisex, Unisex = unisex only.
   const genderMatch = (p) => !f.gender || p.gender === f.gender || (f.gender !== 'unisex' && p.gender === 'unisex');
-  // Every search word must appear in the product name or description.
-  const searchMatch = (p, terms) => !terms.length || terms.every((t) => `${p.name} ${p.description || ''}`.toLowerCase().includes(t));
+  // Every search word must appear in the product name or description. Accents are ignored ("pique" finds "Piqué").
+  const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const searchMatch = (p, terms) => !terms.length || terms.every((t) => fold(`${p.name} ${p.description || ''}`).includes(t));
   const isFiltered = () => Object.keys(DEFAULTS).some((k) => f[k] !== DEFAULTS[k]);
   const qv = { id: null, colour: null, size: null };
 
   function list() {
-    const terms = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = fold(f.q.trim()).split(/\s+/).filter(Boolean);
     let ps = OF.PRODUCTS.filter((p) => OF.hasArt(p) && (!f.category || p.category === f.category)
       && (!f.colour || p.colours.includes(f.colour))
       && (!f.size || p.sizes.includes(f.size))
